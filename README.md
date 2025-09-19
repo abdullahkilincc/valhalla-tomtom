@@ -2,8 +2,42 @@
 
 This repository demonstrates how to integrate real traffic data from Ordu, Turkey with the Valhalla routing engine. It shows how to create an instance of Valhalla with both types of supported traffic information:
 
+
+## Data Processing Guide
+
+### Converting GeoJSON to CSV with OSM Way IDs
+
+The `data/` folder contains scripts to process traffic data from various formats and generate CSV files with OSM way IDs for Valhalla integration.
+
+#### Available Data Processing Scripts
+
+2. **`run_osm_finder.py`** - Quick automated script for processing coordinates
+3. **`processing.ipynb`** - Jupyter notebook for interactive data processing
+
+#### Method 1: From GeoJSON to CSV with OSM IDs
+
+If you have traffic data in GeoJSON format (like `ordu.geojson`):
+
+```bash
+# Step 1: Extract coordinates and speeds from GeoJSON
+
+#first -> processing.ipynb
+cd data/
+# Step 2: Find OSM way IDs for coordinates
+python3 run_osm_finder.py
+
+# This will create: ordu_with_osm_way_id.csv
+```
+
+After processing, you'll get:
+
+1. **`ordu_with_osm_way_id.csv`** - Main file with coordinates, speeds, and OSM way IDs
+2. **`osm_ways_ordu.json`** - Complete OSM way data from Overpass API
+3. **`osm_ways_summary.csv`** - Summary table of found OSM ways
+4. **`ordu.csv`** - Basic CSV with coordinates and speeds (no OSM IDs)
+
+
 1. **Predicted traffic** - Used for time-based routing (e.g., find a route between A and B that leaves tomorrow at 12:00)
-2. **Live traffic** - Used for real-time decisions and can be updated dynamically
 
 ## Overview
 
@@ -162,34 +196,3 @@ docker logs valhalla-ordu-container
 # Access container shell
 docker exec -it valhalla-ordu-container bash
 ```
-
-## Advanced Usage
-
-### Custom Traffic Data
-To use your own traffic data:
-1. Format your CSV with columns: `lat`, `lon`, `current_speed_kmh`, `free_flow_speed_kmh`, `osm_way_id`
-2. Replace `data/ordu_with_osm_way_id.csv` with your data
-3. Rebuild: `./setup_ordu_traffic.sh`
-
-### Scaling Up
-- Add more traffic data points to improve coverage
-- Update traffic data regularly for better accuracy
-- Consider implementing live traffic updates for real-time routing
-
-## Performance Notes
-
-- Build time: ~15-20 minutes (compiles Valhalla + processes Turkey OSM data)
-- Memory usage: ~16GB during build, ~2GB for service
-- Disk usage: ~10GB for Docker image + data
-
-## Contributing
-
-This implementation is based on the original Valhalla traffic demo but adapted for real-world traffic data integration. The core Valhalla traffic functionality remains unchanged, with custom utilities added for data processing.
-
-## License
-
-This project uses the same license as Valhalla (MIT License).
-
----
-
-**Note**: This implementation successfully integrates 1,576 OSM way IDs from your Ordu traffic data with Valhalla's routing engine, providing traffic-aware routing capabilities for the Ordu region.
